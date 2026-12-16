@@ -1,5 +1,11 @@
 # @colibri-social/appview
 
+## 2.49.18
+
+### Patch Changes
+
+- 5b6b815: A PDS that publishes its method list counts as serving spaces only when it lists `com.atproto.space.createSpace` next to `com.atproto.space.getDelegationToken`. Members on a PDS with the alpha space methods, such as Blacksky, stay hosted by the AppView.
+
 ## 2.49.17
 
 ### Patch Changes
