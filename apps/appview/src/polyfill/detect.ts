@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 
 const DESCRIBE_METHOD = "community.lexicon.service.describe";
 const PROBE_METHOD = "com.atproto.space.getDelegationToken";
+const CREATE_METHOD = "com.atproto.space.createSpace";
 const CONTROL_METHOD = "com.atproto.space.colibriProbeControl";
 const PROBE_QUERY = "?space=colibri-spaces-probe";
 const PROBE_TIMEOUT_MS = 8_000;
@@ -81,7 +82,9 @@ export const spacesSupportProbe = (fetch: Fetch = globalThis.fetch): SupportProb
 	return async (pds) => {
 		const methods = await describedMethods(pds);
 
-		if (methods !== undefined) return methods.includes(PROBE_METHOD);
+		if (methods !== undefined) {
+			return methods.includes(PROBE_METHOD) && methods.includes(CREATE_METHOD);
+		}
 
 		let real: ProbeAnswer;
 		let control: ProbeAnswer;

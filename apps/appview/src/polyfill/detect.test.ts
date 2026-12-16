@@ -33,12 +33,34 @@ describe("spacesSupportProbe", () => {
 		const probe = spacesSupportProbe(
 			fetchFor({
 				"community.lexicon.service.describe": () => {
-					return reply(200, { methods: [{ value: "com.atproto.space.getDelegationToken" }] });
+					return reply(200, {
+						methods: [
+							{ value: "com.atproto.space.getDelegationToken" },
+							{ value: "com.atproto.space.createSpace" },
+						],
+					});
 				},
 			}),
 		);
 
 		expect(await probe(PDS)).toBe(true);
+	});
+
+	it("reads a descriptor with only the alpha space methods as no support", async () => {
+		const probe = spacesSupportProbe(
+			fetchFor({
+				"community.lexicon.service.describe": () => {
+					return reply(200, {
+						methods: [
+							{ value: "com.atproto.space.getDelegationToken" },
+							{ value: "com.atproto.simplespace.createSpace" },
+						],
+					});
+				},
+			}),
+		);
+
+		expect(await probe(PDS)).toBe(false);
 	});
 
 	it("reads a stock server's identical answers as no support", async () => {
