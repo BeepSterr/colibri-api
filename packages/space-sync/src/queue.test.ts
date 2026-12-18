@@ -213,6 +213,30 @@ describe("KeyedWorkQueue", () => {
 		expect(runs).toEqual(["first", "live", "a", "b"]);
 	});
 
+	it("runs keys pushed together as urgent before the normal lane", async () => {
+		const runs: string[] = [];
+		const gate = deferred();
+
+		const queue = new KeyedWorkQueue(
+			async (key) => {
+				runs.push(key);
+
+				if (key === "first") await gate.promise;
+			},
+			{ concurrency: 1 },
+		);
+
+		queue.push("first");
+		await Promise.resolve();
+		await Promise.resolve();
+		queue.pushAll(["a", "b"]);
+		queue.pushAll(["x", "y"], { urgent: true });
+		gate.resolve();
+		await queue.onIdle();
+
+		expect(runs).toEqual(["first", "x", "y", "a", "b"]);
+	});
+
 	it("promotes a key already waiting in the normal lane when it is pushed as urgent", async () => {
 		const runs: string[] = [];
 		const gate = deferred();

@@ -327,7 +327,9 @@ export const createContext = async (config: Config) => {
 	const spaces = spaceRegistry({
 		database,
 		onRegistered: (uri) => {
-			void sync.sweepSpace(uri).catch((error) => log.warn({ space: uri, error }, "sweep.failed"));
+			void sync
+				.sweepSpace(uri, { urgent: true })
+				.catch((error) => log.warn({ space: uri, error }, "sweep.failed"));
 		},
 		onForgotten: (uri) => {
 			sync.notifySpaceDeleted(uri);

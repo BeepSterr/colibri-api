@@ -58,8 +58,8 @@ export class KeyedWorkQueue {
 		this.drain();
 	}
 
-	pushAll(keys: Iterable<string>): void {
-		for (const key of keys) this.push(key);
+	pushAll(keys: Iterable<string>, options: PushOptions = {}): void {
+		for (const key of keys) this.push(key, options);
 	}
 
 	async onIdle(): Promise<void> {

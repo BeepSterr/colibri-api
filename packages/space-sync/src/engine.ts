@@ -13,7 +13,7 @@ import {
 } from "@colibri-social/space";
 import { SpanStatusCode, trace } from "@opentelemetry/api";
 import { Emitter } from "./emitter.js";
-import { KeyedWorkQueue } from "./queue.js";
+import { KeyedWorkQueue, type PushOptions } from "./queue.js";
 import { RepoSync, type RepoSyncOutcome } from "./repo-sync.js";
 import type {
 	ChangeTiming,
@@ -602,7 +602,7 @@ export class SpaceSyncEngine {
 		}
 	}
 
-	async sweepSpace(space: string): Promise<void> {
+	async sweepSpace(space: string, options: PushOptions = {}): Promise<void> {
 		this.sweptAt.set(space, this.now().getTime());
 
 		if (!(await this.ensureRegistered(space))) return;
@@ -673,7 +673,10 @@ export class SpaceSyncEngine {
 
 		if (latest) this.spaceRevs.set(space, latest);
 
-		this.queue.pushAll(stale.filter((key) => !hosted.has(decodeKey(key).author)));
+		this.queue.pushAll(
+			stale.filter((key) => !hosted.has(decodeKey(key).author)),
+			options,
+		);
 	}
 
 	private async hostedAuthors(space: string, authors: string[]): Promise<Set<string>> {

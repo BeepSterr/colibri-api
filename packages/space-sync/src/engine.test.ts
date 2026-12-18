@@ -162,6 +162,39 @@ describe("sweeping a space", () => {
 		expect(pulled).toEqual([ALICE]);
 	});
 
+	it("pulls an urgent sweep ahead of a waiting sweep backlog", async () => {
+		const other = "at:space/did:plc:community/social.colibri.beta.channel.text/3lkother";
+		const pulled: string[] = [];
+
+		let release: () => void = () => {
+			return undefined;
+		};
+
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+
+		const { engine } = engineFor(
+			[
+				{ did: ALICE, rev: "3b" },
+				{ did: BOB, rev: "3b" },
+			],
+			async (space, author) => {
+				pulled.push(`${space === other ? "other" : "space"}:${author}`);
+
+				if (pulled.length === 1) await gate;
+			},
+			{ engine: { concurrency: 1 } },
+		);
+
+		await engine.sweepSpace(SPACE);
+		await engine.sweepSpace(other, { urgent: true });
+		release();
+		await engine.drain();
+
+		expect(pulled).toEqual([`space:${ALICE}`, `other:${ALICE}`, `other:${BOB}`, `space:${BOB}`]);
+	});
+
 	it("pulls a repo whose revision moved past ours", async () => {
 		cursors.set(ALICE, cursor(ALICE, "3a"));
 
