@@ -21,6 +21,7 @@ import {
 	ROCKSKY_STATUS_COLLECTION,
 	readAtradioStatus,
 	readGamesStatus,
+	readPresenceActivity,
 	readRockskyStatus,
 	readTealStatus,
 	TEAL_ALPHA_STATUS_COLLECTION,
@@ -142,6 +143,46 @@ const gamesStatus = (extra: Record<string, unknown> = {}) => {
 		playing: {},
 		createdAt: "2026-08-25T13:10:00.000Z",
 		staleAt: "2026-08-25T14:30:00.000Z",
+		...extra,
+	};
+};
+
+const genericPresenceActivity = (extra: Record<string, unknown> = {}) => {
+	/** @var NOW */
+	return {
+		$type: "social.colibri.beta.presence.activity",
+		title: "Hanging Out",
+		summary: "on the Atmosphere",
+		expiresAt: "2026-08-25T13:25:00.000Z",
+		link: "https://example.org",
+		progress: {
+			startedAt: "2026-08-25T12:45:00.000Z",
+		},
+		...extra,
+	};
+};
+
+const genericPlayingDetails = (extra: Record<string, unknown> = {}) => {
+	return {
+		$type: "social.colibri.beta.presence.activity#playing",
+		platform: "steam",
+		state: "Capture the Flag",
+		event: "on ctf_2fort",
+		...extra,
+	};
+};
+const genericListeningDetails = (extra: Record<string, unknown> = {}) => {
+	return {
+		$type: "social.colibri.beta.presence.activity#listening",
+		track: "The Holiday Spirit",
+		album: "The Holiday Spirit",
+		artists: ["Deadlock", "Valve"],
+		...extra,
+	};
+};
+const genericStreamingDetails = (extra: Record<string, unknown> = {}) => {
+	return {
+		$type: "social.colibri.beta.presence.activity#streaming",
 		...extra,
 	};
 };
@@ -460,6 +501,120 @@ describe("readGamesStatus", () => {
 
 	it("reads nothing from a status whose window has closed", () => {
 		expect(readGamesStatus(gamesStatus({ staleAt: "2026-08-25T13:00:00.000Z" }), NOW)).toBeNull();
+	});
+});
+
+describe("readPresenceActivity", () => {
+	it("reads an presence activity into an activity (listening)", () => {
+		expect(
+			readPresenceActivity(genericPresenceActivity({ details: genericListeningDetails() }), NOW),
+		).toEqual({
+			kind: "listening",
+			subtitle: "on the Atmosphere",
+			title: "Hanging Out",
+			detail: null,
+			imageUrl: null,
+			linkUri: "https://example.org/",
+			startedAt: "2026-08-25T12:45:00.000Z",
+			endsAt: "2026-08-25T13:25:00.000Z",
+			source: "colibri.social",
+			releaseMbId: null,
+			gameUri: null,
+			searchArtwork: false,
+		});
+	});
+
+	it("reads an presence activity into an activity (playing)", () => {
+		expect(
+			readPresenceActivity(genericPresenceActivity({ details: genericPlayingDetails() }), NOW),
+		).toEqual({
+			kind: "playing",
+			subtitle: "on the Atmosphere",
+			title: "Hanging Out",
+			detail: null,
+			imageUrl: null,
+			linkUri: "https://example.org/",
+			startedAt: "2026-08-25T12:45:00.000Z",
+			endsAt: "2026-08-25T13:25:00.000Z",
+			source: "colibri.social",
+			releaseMbId: null,
+			gameUri: null,
+			searchArtwork: false,
+		});
+	});
+
+	it("reads an presence activity into an activity (streaming)", () => {
+		expect(
+			readPresenceActivity(genericPresenceActivity({ details: genericStreamingDetails() }), NOW),
+		).toEqual({
+			kind: "streaming",
+			subtitle: "on the Atmosphere",
+			title: "Hanging Out",
+			detail: null,
+			imageUrl: null,
+			linkUri: "https://example.org/",
+			startedAt: "2026-08-25T12:45:00.000Z",
+			endsAt: "2026-08-25T13:25:00.000Z",
+			source: "colibri.social",
+			releaseMbId: null,
+			gameUri: null,
+			searchArtwork: false,
+		});
+	});
+
+	it("ignores expired activities", () => {
+		expect(
+			readPresenceActivity(
+				genericPresenceActivity({
+					details: genericListeningDetails(),
+					expiresAt: "2026-08-25T13:15:00.000Z",
+				}),
+				NOW,
+			),
+		).toBeNull();
+	});
+
+	it("ignores activities that expire in the far future", () => {
+		expect(
+			readPresenceActivity(
+				genericPresenceActivity({
+					details: genericPlayingDetails(),
+					expiresAt: "2026-08-25T15:00:00.000Z",
+				}),
+				NOW,
+			),
+		).toBeNull();
+	});
+
+	it("progress does not extend the expiry", () => {
+		const draft = readPresenceActivity(
+			genericPresenceActivity({
+				details: genericListeningDetails(),
+				progress: {
+					startedAt: "2026-08-25T16:18:00.000Z",
+					endsAt: "2026-08-25T16:20:00.000Z",
+				},
+			}),
+			NOW,
+		);
+
+		expect(draft?.endsAt).toBe("2026-08-25T13:25:00.000Z");
+	});
+
+	it("ignores invalid records", () => {
+		expect(
+			readPresenceActivity(
+				genericPresenceActivity({
+					details: genericListeningDetails(),
+					title: undefined,
+				}),
+				NOW,
+			),
+		).toBeNull();
+	});
+
+	it("ignores an activity without details", () => {
+		expect(readPresenceActivity(genericPresenceActivity(), NOW)).toBeNull();
 	});
 });
 

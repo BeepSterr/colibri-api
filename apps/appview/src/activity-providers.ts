@@ -1,5 +1,9 @@
 import type { BlobRef } from "@atproto/lex-schema";
 import type { ActivityKind } from "@colibri-social/appview-db";
+import { COLLECTIONS, social } from "@colibri-social/lexicons";
+
+const PRESENCE_MAX_WINDOW_MS = 30 * 60 * 1000;
+const CLOCK_SLACK_MS = 2 * 60 * 1000;
 
 export const TEAL_STATUS_COLLECTION = "fm.teal.actor.status";
 export const TEAL_ALPHA_STATUS_COLLECTION = "fm.teal.alpha.actor.status";
@@ -11,6 +15,7 @@ const TEAL_SOURCE = "teal.fm";
 const ROCKSKY_SOURCE = "rocksky.app";
 const ATRADIO_SOURCE = "atradio.fm";
 const GAMES_SOURCE = "atmosphere.games";
+const COLIBRI_SOURCE = "colibri.social";
 
 export const LISTENING_SOURCES: ReadonlySet<string> = new Set([
 	TEAL_SOURCE,
@@ -20,6 +25,7 @@ export const LISTENING_SOURCES: ReadonlySet<string> = new Set([
 
 const LISTENING = "listening" satisfies ActivityKind;
 const PLAYING = "playing" satisfies ActivityKind;
+const STREAMING = "streaming" satisfies ActivityKind;
 const MAX_TEXT = 256;
 const DEFAULT_WINDOW_MS = 10 * 60 * 1000;
 const ATRADIO_WINDOW_MS = 6 * 60 * 60 * 1000;
@@ -291,6 +297,53 @@ export const readGamesStatus = (record: unknown, nowMs: number): ActivityDraft |
 	};
 };
 
+export const readPresenceActivity = (record: unknown, nowMs: number): ActivityDraft | null => {
+	const { playing } = social.colibri.beta.presence.activity;
+
+	const parsed = social.colibri.beta.presence.activity.$safeParse(record);
+	if (!parsed.success) return null;
+	const activity = parsed.value;
+
+	// Ensure that activities have valid times
+	const expiresAt = Date.parse(activity.expiresAt);
+	if (expiresAt <= nowMs) return null;
+	if (expiresAt > nowMs + PRESENCE_MAX_WINDOW_MS + CLOCK_SLACK_MS) return null;
+
+	const kind = readPresenceActivityType(activity);
+	if (kind == null) return null;
+
+	return {
+		kind: kind,
+		title: activity.title,
+		subtitle: activity.summary,
+		detail: null,
+		imageUrl: activity.imageUri ?? null, // TODO: generic blob -> proxy url method so blob can be used here
+		linkUri: httpUrl(activity.link) ?? null,
+		startedAt: activity.progress ? new Date(activity.progress.startedAt).toISOString() : null,
+		endsAt: new Date(expiresAt).toISOString(),
+		source: COLIBRI_SOURCE,
+		releaseMbId: null,
+		gameUri: playing.$matches(activity.details) ? (activity.details.game ?? null) : null,
+		searchArtwork: false,
+	};
+};
+
+function readPresenceActivityType(
+	activity: social.colibri.beta.presence.activity.Main,
+): ActivityKind | null {
+	if (activity.details == null) return null;
+	switch (activity.details.$type) {
+		case social.colibri.beta.presence.activity.playing.$type:
+			return PLAYING;
+		case social.colibri.beta.presence.activity.listening.$type:
+			return LISTENING;
+		case social.colibri.beta.presence.activity.streaming.$type:
+			return STREAMING;
+		default:
+			return null;
+	}
+}
+
 export type ActivityProvider = {
 	collection: string;
 	source: string;
@@ -328,6 +381,12 @@ export const ACTIVITY_PROVIDERS: readonly ActivityProvider[] = [
 		source: GAMES_SOURCE,
 		locate: "newest",
 		read: readGamesStatus,
+	},
+	{
+		collection: COLLECTIONS.presenceActivity,
+		source: COLIBRI_SOURCE,
+		locate: "newest",
+		read: readPresenceActivity,
 	},
 ];
 

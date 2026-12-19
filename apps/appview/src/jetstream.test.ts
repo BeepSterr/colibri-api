@@ -404,6 +404,7 @@ describe("subscription", () => {
 			"app.rocksky.actor.status",
 			"fm.atradio.actor.status",
 			"games.atmosphere.status",
+			"social.colibri.beta.presence.activity",
 			"blue.moji.collection.item",
 			"blue.moji.packs.pack",
 			"blue.moji.packs.packitem",
