@@ -13,53 +13,46 @@ export const ROCKSKY_STATUS_COLLECTION = "app.rocksky.actor.status";
 export const ATRADIO_STATUS_COLLECTION = "fm.atradio.actor.status";
 export const GAMES_STATUS_COLLECTION = "games.atmosphere.status";
 
-const SELF = "self";
-type RecordLocation = "self" | "newest";
+type RecordCollectionMethod = "self" | "nsid" | "newest";
+const SELF = "self" as RecordCollectionMethod;
+const NSID = "nsid" as RecordCollectionMethod;
+const NEWEST = "newest" as RecordCollectionMethod;
+
 export type ActivityMapper = {
     collection: string;
-    source: RecordLocation;
+    type: RecordCollectionMethod;
     map: (record: unknown, nowMs: number) => social.colibri.beta.presence.activity.Main | null;
 };
 
 export const MAPPABLE_ACTIVITIES: readonly ActivityMapper[] = [
     {
         collection: COLLECTIONS.presenceActivity,
-        source: SELF,
+        type: NSID,
         map: mapColibriActivity,
     },
     {
         collection: TEAL_STATUS_COLLECTION,
-        source: SELF,
-        map: mapTealStatus,
-    },
-    {
-        collection: TEAL_STATUS_COLLECTION,
-        source: SELF,
+        type: SELF,
         map: mapTealStatus,
     },
     {
         collection: TEAL_ALPHA_STATUS_COLLECTION,
-        source: SELF,
+        type: SELF,
         map: mapTealStatus,
     },
     {
         collection: ROCKSKY_STATUS_COLLECTION,
-        source: SELF,
+        type: SELF,
         map: mapRockyStatus,
     },
     {
         collection: ATRADIO_STATUS_COLLECTION,
-        source: SELF,
-        map: mapAtradioStatus,
-    },
-    {
-        collection: ATRADIO_STATUS_COLLECTION,
-        source: SELF,
+        type: SELF,
         map: mapAtradioStatus,
     },
     {
         collection: GAMES_STATUS_COLLECTION,
-        source: SELF,
+        type: NEWEST,
         map: mapGamesStatus,
     },
 ];

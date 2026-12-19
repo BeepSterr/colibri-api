@@ -8,7 +8,7 @@ import { isThreadSpaceType, social, spaceTypeOf } from "@colibri-social/lexicons
 import { parseSpaceRef, tryParseSpaceRef } from "@colibri-social/space";
 import type { NotifyWriteHint } from "@colibri-social/space-sync";
 import { type WebSocket, WebSocketServer } from "ws";
-import { backfillActivity } from "../activity.js";
+import { backfillActivity } from "../activities.js";
 import { channelEvent, communityEvent, threadEvent } from "../announce.js";
 import type { AppContext } from "../context.js";
 import type { DrainReason } from "../drain.js";

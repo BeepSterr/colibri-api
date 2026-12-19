@@ -23,7 +23,7 @@ import {
 } from "@colibri-social/projections";
 import { nextTid, parseSpaceRef, SpaceCredentialError } from "@colibri-social/space";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
-import { setActivitySharing } from "../activity.js";
+import { setActivitySharing } from "../activities.js";
 import { announceToCommunities, preferencesEvent, presenceEvent } from "../announce.js";
 import type { AppContext } from "../context.js";
 import { isOnlineState, presenceOf } from "../presence.js";

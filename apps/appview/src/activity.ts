@@ -67,6 +67,7 @@ export const sharesActivity = async (ctx: AppContext, did: string): Promise<bool
 	return row?.shareActivity === true;
 };
 
+/** @deprecated */
 const storedActivity = async (ctx: AppContext, did: string, source: string) => {
 	const [row] = await ctx.database.db
 		.select()
@@ -107,6 +108,7 @@ const storedSources = async (ctx: AppContext, did: string): Promise<string[]> =>
 /** @deprecated: use activities/announceActivities */
 export const announceActivity = announceActivities;
 
+/** @deprecated */
 const removeActivity = async (ctx: AppContext, did: string, source?: string): Promise<boolean> => {
 	const { db, tables } = ctx.database;
 
@@ -122,6 +124,7 @@ const removeActivity = async (ctx: AppContext, did: string, source?: string): Pr
 	return removed.length > 0;
 };
 
+/** @deprecated */
 const enrich = async (ctx: AppContext, draft: ActivityDraft): Promise<ActivityDraft> => {
 	if (!draft.gameUri) return draft;
 
@@ -137,6 +140,7 @@ const enrich = async (ctx: AppContext, draft: ActivityDraft): Promise<ActivityDr
 	};
 };
 
+/** @deprecated */
 const writeDraft = async (
 	ctx: AppContext,
 	did: string,
@@ -212,6 +216,7 @@ const currentRecord = async (
 		.catch(() => null);
 };
 
+/** @deprecated */
 const refill = async (ctx: AppContext, did: string, skipSource?: string): Promise<boolean> => {
 
 	if (Date.now() > 0) return false; // TODO: old flow off while building the new one
