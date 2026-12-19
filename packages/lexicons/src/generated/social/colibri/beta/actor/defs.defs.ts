@@ -160,7 +160,7 @@ type Activity = { $type?: "social.colibri.beta.actor.defs#activity";
   /**
    * What sort of activity this is. A client that does not know a kind falls back to naming the source.
    */
-  "kind":"listening" | "playing" | "streaming" | l.UnknownString;
+  "kind":"listening" | "playing" | "streaming" | "watching" | l.UnknownString;
 
   /**
    * The main line: a track, a game, or a stream title.
@@ -205,7 +205,7 @@ type Activity = { $type?: "social.colibri.beta.actor.defs#activity";
 export type { Activity };
 
 /** Something the user is doing right now, read from another service they publish to. A client renders it beside their presence. */
-const activity = /*#__PURE__*/ l.typedObject<Activity>($nsid, "activity", /*#__PURE__*/ l.object({"kind":/*#__PURE__*/ l.string<{"knownValues":["listening","playing","streaming"]}>(),"title":/*#__PURE__*/ l.string({"maxLength":256}),"subtitle":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"maxLength":256})),"detail":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"maxLength":256})),"imageUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"linkUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"startedAt":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"datetime"})),"endsAt":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"datetime"})),"source":/*#__PURE__*/ l.string({"maxLength":64})}));
+const activity = /*#__PURE__*/ l.typedObject<Activity>($nsid, "activity", /*#__PURE__*/ l.object({"kind":/*#__PURE__*/ l.string<{"knownValues":["listening","playing","streaming","watching"]}>(),"title":/*#__PURE__*/ l.string({"maxLength":256}),"subtitle":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"maxLength":256})),"detail":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"maxLength":256})),"imageUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"linkUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"startedAt":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"datetime"})),"endsAt":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"datetime"})),"source":/*#__PURE__*/ l.string({"maxLength":64})}));
 
 export { activity };
 

@@ -26,6 +26,7 @@ export const LISTENING_SOURCES: ReadonlySet<string> = new Set([
 const LISTENING = "listening" satisfies ActivityKind;
 const PLAYING = "playing" satisfies ActivityKind;
 const STREAMING = "streaming" satisfies ActivityKind;
+const WATCHING = "watching" satisfies ActivityKind;
 const MAX_TEXT = 256;
 const DEFAULT_WINDOW_MS = 10 * 60 * 1000;
 const ATRADIO_WINDOW_MS = 6 * 60 * 60 * 1000;
@@ -339,6 +340,8 @@ function readPresenceActivityType(
 			return LISTENING;
 		case social.colibri.beta.presence.activity.streaming.$type:
 			return STREAMING;
+		case social.colibri.beta.presence.activity.watching.$type:
+			return WATCHING;
 		default:
 			return null;
 	}

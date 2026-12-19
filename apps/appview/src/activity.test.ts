@@ -180,6 +180,12 @@ const genericListeningDetails = (extra: Record<string, unknown> = {}) => {
 		...extra,
 	};
 };
+const genericWatchingDetails = (extra: Record<string, unknown> = {}) => {
+	return {
+		$type: "social.colibri.beta.presence.activity#watching",
+		...extra,
+	};
+};
 const genericStreamingDetails = (extra: Record<string, unknown> = {}) => {
 	return {
 		$type: "social.colibri.beta.presence.activity#streaming",
@@ -510,6 +516,25 @@ describe("readPresenceActivity", () => {
 			readPresenceActivity(genericPresenceActivity({ details: genericListeningDetails() }), NOW),
 		).toEqual({
 			kind: "listening",
+			subtitle: "on the Atmosphere",
+			title: "Hanging Out",
+			detail: null,
+			imageUrl: null,
+			linkUri: "https://example.org/",
+			startedAt: "2026-08-25T12:45:00.000Z",
+			endsAt: "2026-08-25T13:25:00.000Z",
+			source: "colibri.social",
+			releaseMbId: null,
+			gameUri: null,
+			searchArtwork: false,
+		});
+	});
+
+	it("reads an presence activity into an activity (watching)", () => {
+		expect(
+			readPresenceActivity(genericPresenceActivity({ details: genericWatchingDetails() }), NOW),
+		).toEqual({
+			kind: "watching",
 			subtitle: "on the Atmosphere",
 			title: "Hanging Out",
 			detail: null,
