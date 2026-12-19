@@ -127,7 +127,7 @@ export const text = (value: unknown): string | undefined => {
 	return trimmed.length > MAX_TEXT ? trimmed.slice(0, MAX_TEXT) : trimmed;
 };
 
-const httpUrl = (value: unknown): string | undefined => {
+export const httpUrl = (value: unknown): string | undefined => {
 	const raw = text(value);
 
 	if (!raw) return undefined;

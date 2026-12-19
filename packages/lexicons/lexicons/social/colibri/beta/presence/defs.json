@@ -40,10 +40,9 @@
 					],
 					"description": "Optionally include extra information about the activity"
 				},
-				"party": {
-					"type": "ref",
-					"ref": "social.colibri.beta.presence.activity#party",
-					"description": "A Group of people confirmed to be part of this activity."
+				"hasParty": {
+					"type": "boolean",
+					"description": "Whether the user is in a party"
 				},
 				"progress": {
 					"type": "ref",

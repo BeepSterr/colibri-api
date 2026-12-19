@@ -45,9 +45,9 @@ type ActivityView = { $type?: "social.colibri.beta.presence.defs#activityView";
   "details"?:l.$Typed<PresenceActivity.Listening> | l.$Typed<PresenceActivity.Watching> | l.$Typed<PresenceActivity.Playing> | l.$Typed<PresenceActivity.Streaming> | l.Unknown$TypedObject;
 
   /**
-   * A Group of people confirmed to be part of this activity.
+   * Whether the user is in a party
    */
-  "party"?:PresenceActivity.Party;
+  "hasParty"?:boolean;
 
   /**
    * The progress of the activity
@@ -67,6 +67,6 @@ type ActivityView = { $type?: "social.colibri.beta.presence.defs#activityView";
 export type { ActivityView };
 
 /** A Colibri Activity */
-const activityView = /*#__PURE__*/ l.typedObject<ActivityView>($nsid, "activityView", /*#__PURE__*/ l.object({"key":/*#__PURE__*/ l.string({"format":"nsid"}),"title":/*#__PURE__*/ l.string(),"summary":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string()),"link":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"imageUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"details":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.typedUnion([/*#__PURE__*/ l.typedRef<PresenceActivity.Listening>((() => PresenceActivity.listening) as any),/*#__PURE__*/ l.typedRef<PresenceActivity.Watching>((() => PresenceActivity.watching) as any),/*#__PURE__*/ l.typedRef<PresenceActivity.Playing>((() => PresenceActivity.playing) as any),/*#__PURE__*/ l.typedRef<PresenceActivity.Streaming>((() => PresenceActivity.streaming) as any)], false)),"party":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<PresenceActivity.Party>((() => PresenceActivity.party) as any)),"progress":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<PresenceActivity.Progress>((() => PresenceActivity.progress) as any)),"service":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<PresenceActivity.Service>((() => PresenceActivity.service) as any)),"expiresAt":/*#__PURE__*/ l.string({"format":"datetime"})}));
+const activityView = /*#__PURE__*/ l.typedObject<ActivityView>($nsid, "activityView", /*#__PURE__*/ l.object({"key":/*#__PURE__*/ l.string({"format":"nsid"}),"title":/*#__PURE__*/ l.string(),"summary":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string()),"link":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"imageUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"details":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.typedUnion([/*#__PURE__*/ l.typedRef<PresenceActivity.Listening>((() => PresenceActivity.listening) as any),/*#__PURE__*/ l.typedRef<PresenceActivity.Watching>((() => PresenceActivity.watching) as any),/*#__PURE__*/ l.typedRef<PresenceActivity.Playing>((() => PresenceActivity.playing) as any),/*#__PURE__*/ l.typedRef<PresenceActivity.Streaming>((() => PresenceActivity.streaming) as any)], false)),"hasParty":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.boolean()),"progress":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<PresenceActivity.Progress>((() => PresenceActivity.progress) as any)),"service":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<PresenceActivity.Service>((() => PresenceActivity.service) as any)),"expiresAt":/*#__PURE__*/ l.string({"format":"datetime"})}));
 
 export { activityView };

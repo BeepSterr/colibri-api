@@ -12,6 +12,7 @@ import { announceToCommunities, presenceEvent } from "./announce.js";
 import type { AppContext } from "./context.js";
 import { presenceOf } from "./presence.js";
 import { activityIsCurrent, loadActorActivities } from "./views/activity.js";
+import {announceActivities} from "./activities.js";
 
 const ACTIVITY_SWEEP_MS = 30_000;
 
@@ -56,7 +57,7 @@ const startedFirst = (left: ActivityDraft, right: ActivityDraft): number => {
 	return Date.parse(right.startedAt ?? "") - Date.parse(left.startedAt ?? "");
 };
 
-const sharesActivity = async (ctx: AppContext, did: string): Promise<boolean> => {
+export const sharesActivity = async (ctx: AppContext, did: string): Promise<boolean> => {
 	const [row] = await ctx.database.db
 		.select({ shareActivity: ctx.database.tables.actorSettings.shareActivity })
 		.from(ctx.database.tables.actorSettings)
@@ -103,30 +104,8 @@ const storedSources = async (ctx: AppContext, did: string): Promise<string[]> =>
 	return rows.map((row) => row.source);
 };
 
-export const announceActivity = async (ctx: AppContext, did: string): Promise<void> => {
-	const [presence] = await ctx.database.db
-		.select()
-		.from(ctx.database.tables.userPresence)
-		.where(eq(ctx.database.tables.userPresence.did, did))
-		.limit(1);
-
-	const activities = await loadActorActivities(ctx, did);
-
-	const view = presenceOf(
-		presence ?? {
-			derivedState: "offline",
-			requestedState: null,
-			statusText: null,
-			statusEmoji: null,
-			statusCustomEmoji: null,
-			statusExpiresAt: null,
-			statusShowWhileOffline: false,
-		},
-		activities,
-	);
-
-	await announceToCommunities(ctx, did, presenceEvent(did, view));
-};
+/** @deprecated: use activities/announceActivities */
+export const announceActivity = announceActivities;
 
 const removeActivity = async (ctx: AppContext, did: string, source?: string): Promise<boolean> => {
 	const { db, tables } = ctx.database;
@@ -234,6 +213,9 @@ const currentRecord = async (
 };
 
 const refill = async (ctx: AppContext, did: string, skipSource?: string): Promise<boolean> => {
+
+	if (Date.now() > 0) return false; // TODO: old flow off while building the new one
+
 	const pds = (await ctx.identity.resolveDid(did).catch(() => null))?.pds;
 
 	if (!pds) return false;

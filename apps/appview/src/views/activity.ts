@@ -7,6 +7,7 @@ import { embedMediaUrl } from "../embed-token.js";
 
 export type ActivityView = social.colibri.beta.actor.defs.Activity;
 
+/** @deprecated */
 export type ActivityRow = {
 	kind: string;
 	title: string;
@@ -19,6 +20,7 @@ export type ActivityRow = {
 	source: string;
 };
 
+/** @deprecated */
 export const activityIsCurrent = (row: Pick<ActivityRow, "endsAt">, nowMs: number): boolean => {
 	if (!row.endsAt) return true;
 
@@ -27,6 +29,7 @@ export const activityIsCurrent = (row: Pick<ActivityRow, "endsAt">, nowMs: numbe
 	return Number.isNaN(endsAt) || endsAt > nowMs;
 };
 
+/** @deprecated */
 const uriOrUndefined = (value: string | null): ActivityView["linkUri"] => {
 	if (!value) return undefined;
 
@@ -37,6 +40,7 @@ const uriOrUndefined = (value: string | null): ActivityView["linkUri"] => {
 	}
 };
 
+/** @deprecated */
 const datetimeOrUndefined = (value: string | null): ActivityView["startedAt"] => {
 	if (!value) return undefined;
 
@@ -47,6 +51,7 @@ const datetimeOrUndefined = (value: string | null): ActivityView["startedAt"] =>
 	}
 };
 
+/** @deprecated */
 const proxiedImage = (ctx: AppContext, imageUrl: string | null): string | undefined => {
 	return imageUrl
 		? embedMediaUrl(
@@ -61,6 +66,7 @@ const proxiedImage = (ctx: AppContext, imageUrl: string | null): string | undefi
 		: undefined;
 };
 
+/** @deprecated */
 const activityView = (ctx: AppContext, row: ActivityRow): ActivityView => {
 	return {
 		kind: row.kind as ActivityView["kind"],
@@ -75,6 +81,7 @@ const activityView = (ctx: AppContext, row: ActivityRow): ActivityView => {
 	};
 };
 
+/** @deprecated */
 const startedFirst = (left: ActivityRow, right: ActivityRow): number => {
 	const started = Date.parse(right.startedAt ?? "") - Date.parse(left.startedAt ?? "");
 
@@ -85,6 +92,7 @@ const startedFirst = (left: ActivityRow, right: ActivityRow): number => {
 	return left.source.localeCompare(right.source);
 };
 
+/** @deprecated */
 export const pickListening = <Row extends Pick<ActivityRow, "source">>(
 	newestFirst: readonly Row[],
 	listeningSource: ListeningSource,
@@ -98,6 +106,7 @@ export const pickListening = <Row extends Pick<ActivityRow, "source">>(
 	return newestFirst.filter((row) => !LISTENING_SOURCES.has(row.source) || row === shown);
 };
 
+/** @deprecated */
 export const loadActivities = async (
 	ctx: AppContext,
 	dids: readonly string[],
@@ -149,6 +158,7 @@ export const loadActivities = async (
 	return out;
 };
 
+/** @deprecated */
 export const loadActorActivities = async (
 	ctx: AppContext,
 	did: string,

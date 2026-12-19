@@ -14,6 +14,8 @@ import { appviewsOf } from "./federation/declared.js";
 import { JETSTREAM_SUBPROTOCOL, jetstreamEndpoint } from "./jetstream-url.js";
 import { count, observe } from "./metrics.js";
 import { ActorViews } from "./views/actor.js";
+import {getActivityMapper} from "./activities-mapper.js";
+import {clearActivityRecord, saveActivityRecord} from "./activities.js";
 
 const CURSOR_KEY = "jetstream.cursor";
 const RECONNECT_MIN_MS = 1_000;
@@ -452,6 +454,7 @@ export class Jetstream {
 		if (kind === "commit") {
 			await this.refreshProfile(payload);
 			await this.refreshActivity(payload);
+			// await this.refreshActivityOld(payload);
 			await this.refreshEmoji(payload);
 			await this.refreshDeclaredAppviews(payload);
 
@@ -500,6 +503,27 @@ export class Jetstream {
 	}
 
 	private async refreshActivity(payload: Payload): Promise<void> {
+
+		const collection = payload.collection;
+		if(collection === undefined) return;
+
+		const mapper = getActivityMapper(collection);
+		if(mapper === undefined) return;
+
+		const did = payload.did as string;
+		const rkey = payload.rkey as string;
+
+		if(payload.operation === "delete" || !payload.record){
+			await clearActivityRecord(this.ctx, did, collection, rkey);
+			return;
+		}
+
+
+		await saveActivityRecord(this.ctx, did, collection, rkey, payload.record)
+
+	}
+
+	private async refreshActivityOld(payload: Payload): Promise<void> {
 		const collection = payload.collection;
 
 		if (collection === undefined) return;
@@ -512,7 +536,6 @@ export class Jetstream {
 
 		if (payload.operation === "delete" || !payload.record) {
 			await clearActivityFrom(this.ctx, did, provider.source);
-
 			return;
 		}
 
