@@ -54,6 +54,11 @@ type Main = { $type: "social.colibri.beta.presence.activity";
   "progress"?:Progress;
 
   /**
+   * The service this activity is sourced from
+   */
+  "service"?:Service;
+
+  /**
    * Must be a date in the future, but not more than 30 minutes into the future. Records that are in the past or contain dates too far in the future should be ignored.
    */
   "expiresAt":l.DatetimeString };
@@ -61,7 +66,7 @@ type Main = { $type: "social.colibri.beta.presence.activity";
 export type { Main };
 
 /** Something the user is currently actively participating in. Like listening to music, playing a game or watching a stream. This should not be used for 'fun facts' like 'Solved today's puzzle'. The record key should be a NSID under your control, preferably one that holds your own activity implementation (if one exists). You must re-use the same key for activities of the same type */
-const main = /*#__PURE__*/ l.record<"nsid", Main>("nsid", $nsid, /*#__PURE__*/ l.object({"title":/*#__PURE__*/ l.string({"maxGraphemes":128,"maxLength":1280}),"summary":/*#__PURE__*/ l.string({"maxGraphemes":256,"maxLength":2560}),"link":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"image":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.blob({"accept":["image/jpeg","image/png","image/gif","image/webp"]})),"imageUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"details":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.typedUnion([/*#__PURE__*/ l.typedRef<Listening>((() => listening) as any),/*#__PURE__*/ l.typedRef<Watching>((() => watching) as any),/*#__PURE__*/ l.typedRef<Playing>((() => playing) as any),/*#__PURE__*/ l.typedRef<Streaming>((() => streaming) as any)], false)),"party":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<Party>((() => party) as any)),"progress":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<Progress>((() => progress) as any)),"expiresAt":/*#__PURE__*/ l.string({"format":"datetime"})}));
+const main = /*#__PURE__*/ l.record<"nsid", Main>("nsid", $nsid, /*#__PURE__*/ l.object({"title":/*#__PURE__*/ l.string({"maxGraphemes":128,"maxLength":1280}),"summary":/*#__PURE__*/ l.string({"maxGraphemes":256,"maxLength":2560}),"link":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"image":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.blob({"accept":["image/jpeg","image/png","image/gif","image/webp"]})),"imageUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"details":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.typedUnion([/*#__PURE__*/ l.typedRef<Listening>((() => listening) as any),/*#__PURE__*/ l.typedRef<Watching>((() => watching) as any),/*#__PURE__*/ l.typedRef<Playing>((() => playing) as any),/*#__PURE__*/ l.typedRef<Streaming>((() => streaming) as any)], false)),"party":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<Party>((() => party) as any)),"progress":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<Progress>((() => progress) as any)),"service":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<Service>((() => service) as any)),"expiresAt":/*#__PURE__*/ l.string({"format":"datetime"})}));
 
 export { main };
 
@@ -187,6 +192,31 @@ export type { Progress };
 const progress = /*#__PURE__*/ l.typedObject<Progress>($nsid, "progress", /*#__PURE__*/ l.object({"startedAt":/*#__PURE__*/ l.string({"format":"datetime"}),"endsAt":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"datetime"}))}));
 
 export { progress };
+
+/** A Source of activities */
+type Service = { $type?: "social.colibri.beta.presence.activity#service";
+
+  /**
+   * The user-facing name of the service
+   */
+  "name":string;
+
+  /**
+   * Homepage for the service
+   */
+  "link"?:l.UriString;
+
+  /**
+   * A optional small icon image URL
+   */
+  "iconUri"?:l.UriString };
+
+export type { Service };
+
+/** A Source of activities */
+const service = /*#__PURE__*/ l.typedObject<Service>($nsid, "service", /*#__PURE__*/ l.object({"name":/*#__PURE__*/ l.string({"maxGraphemes":32,"maxLength":320}),"link":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"})),"iconUri":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"uri"}))}));
+
+export { service };
 
 /** A Group of people */
 type Party = { $type?: "social.colibri.beta.presence.activity#party";

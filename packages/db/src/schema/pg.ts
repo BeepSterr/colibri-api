@@ -995,6 +995,23 @@ export const actorActivity = pgTable(
 	],
 );
 
+export const actorActivities = pgTable(
+	"actor_activities",
+	{
+		did: text("did").notNull(),
+		collection: text("collection").notNull(),
+		key: text("key").notNull(),
+		partySessionId: text("party_id"),
+		activity: json<Record<string, unknown>>("activity").notNull(),
+		expiresAt: timestamp("expires_at").notNull(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.did, t.collection, t.key] }),
+		index("actor_activities_expires_at_idx").on(t.expiresAt),
+		index("actor_activities_party_idx").on(t.partySessionId, t.collection, t.key),
+	],
+);
+
 export const identityCache = pgTable(
 	"identity_cache",
 	{
@@ -1326,6 +1343,7 @@ export const schema = {
 	userPresence,
 	presenceConnections,
 	actorActivity,
+	actorActivities,
 	identityCache,
 	profileCache,
 	linkPreviews,

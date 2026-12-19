@@ -5,6 +5,7 @@
 import { l } from "@atproto/lex";
 import * as ActorProfile from "./profile.defs.js";
 import * as BridgeDefs from "../bridge/defs.defs.js";
+import * as PresenceDefs from "../presence/defs.defs.js";
 import * as RichtextFacet from "../richtext/facet.defs.js";
 import * as EmbedDefs from "../embed/defs.defs.js";
 
@@ -108,14 +109,19 @@ type Presence = { $type?: "social.colibri.beta.actor.defs#presence";
   "voice"?:VoiceState;
 
   /**
+   * @deprecated , superseded by currentActivities. What the user is doing right now, one entry per service they share from. Empty when the AppView has nothing current for them.
+   */
+  "activities"?:(Activity)[];
+
+  /**
    * What the user is doing right now, one entry per service they share from. Empty when the AppView has nothing current for them.
    */
-  "activities"?:(Activity)[] };
+  "currentActivities"?:(PresenceDefs.ActivityView)[] };
 
 export type { Presence };
 
 /** A user's live, off-protocol state. */
-const presence = /*#__PURE__*/ l.typedObject<Presence>($nsid, "presence", /*#__PURE__*/ l.object({"onlineState":/*#__PURE__*/ l.string<{"knownValues":["online","away","dnd","offline"]}>(),"status":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<Status>((() => status) as any)),"voice":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<VoiceState>((() => voiceState) as any)),"activities":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.array(/*#__PURE__*/ l.ref<Activity>((() => activity) as any), ))}));
+const presence = /*#__PURE__*/ l.typedObject<Presence>($nsid, "presence", /*#__PURE__*/ l.object({"onlineState":/*#__PURE__*/ l.string<{"knownValues":["online","away","dnd","offline"]}>(),"status":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<Status>((() => status) as any)),"voice":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.ref<VoiceState>((() => voiceState) as any)),"activities":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.array(/*#__PURE__*/ l.ref<Activity>((() => activity) as any), )),"currentActivities":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.array(/*#__PURE__*/ l.ref<PresenceDefs.ActivityView>((() => PresenceDefs.activityView) as any), ))}));
 
 export { presence };
 

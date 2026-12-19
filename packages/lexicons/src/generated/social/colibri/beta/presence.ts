@@ -4,3 +4,4 @@
 
 export * as activity from "./presence/activity.js";
 export * as activitygate from "./presence/activitygate.js";
+export * as defs from "./presence/defs.js";
