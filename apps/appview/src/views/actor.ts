@@ -16,8 +16,8 @@ import { inArray } from "drizzle-orm";
 import type { AppContext } from "../context.js";
 import { signBlobUrl } from "../media-token.js";
 import { presenceOf } from "../presence.js";
+import { loadActivityViews } from "./activities.js";
 import { loadVoiceStates } from "./voice-state.js";
-import {loadActivityViews} from "./activities.js";
 
 export type ProfileView = social.colibri.beta.actor.defs.ProfileView;
 

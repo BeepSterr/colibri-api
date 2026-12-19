@@ -1,5 +1,6 @@
 import { PdsClient } from "@colibri-social/space";
 import { and, eq, lte } from "drizzle-orm";
+import { announceActivities } from "./activities.js";
 import { resolveArtwork } from "./activity-artwork.js";
 import { resolveGame } from "./activity-game.js";
 import {
@@ -12,7 +13,6 @@ import { announceToCommunities, presenceEvent } from "./announce.js";
 import type { AppContext } from "./context.js";
 import { presenceOf } from "./presence.js";
 import { activityIsCurrent, loadActorActivities } from "./views/activity.js";
-import {announceActivities} from "./activities.js";
 
 const ACTIVITY_SWEEP_MS = 30_000;
 
@@ -218,7 +218,6 @@ const currentRecord = async (
 
 /** @deprecated */
 const refill = async (ctx: AppContext, did: string, skipSource?: string): Promise<boolean> => {
-
 	if (Date.now() > 0) return false; // TODO: old flow off while building the new one
 
 	const pds = (await ctx.identity.resolveDid(did).catch(() => null))?.pds;

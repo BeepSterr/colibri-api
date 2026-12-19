@@ -3,6 +3,8 @@ import { emojiRegistry } from "@colibri-social/emoji";
 import { asDatetime, asRecordKey, COLLECTIONS, SELF } from "@colibri-social/lexicons";
 import { eq } from "drizzle-orm";
 import { WebSocket } from "ws";
+import { clearActivityRecord, saveActivityRecord } from "./activities.js";
+import { getActivityMapper } from "./activities-mapper.js";
 import { applyActivityRecord, clearActivityFrom } from "./activity.js";
 import { ACTIVITY_COLLECTIONS, activityProviderFor } from "./activity-providers.js";
 import { memberEvent } from "./announce.js";
@@ -14,8 +16,6 @@ import { appviewsOf } from "./federation/declared.js";
 import { JETSTREAM_SUBPROTOCOL, jetstreamEndpoint } from "./jetstream-url.js";
 import { count, observe } from "./metrics.js";
 import { ActorViews } from "./views/actor.js";
-import {getActivityMapper} from "./activities-mapper.js";
-import {clearActivityRecord, saveActivityRecord} from "./activities.js";
 
 const CURSOR_KEY = "jetstream.cursor";
 const RECONNECT_MIN_MS = 1_000;
@@ -503,24 +503,24 @@ export class Jetstream {
 	}
 
 	private async refreshActivity(payload: Payload): Promise<void> {
-
 		const collection = payload.collection;
-		if(collection === undefined) return;
+
+		if (collection === undefined) return;
 
 		const mapper = getActivityMapper(collection);
-		if(mapper === undefined) return;
+
+		if (mapper === undefined) return;
 
 		const did = payload.did as string;
 		const rkey = payload.rkey as string;
 
-		if(payload.operation === "delete" || !payload.record){
+		if (payload.operation === "delete" || !payload.record) {
 			await clearActivityRecord(this.ctx, did, collection, rkey);
+
 			return;
 		}
 
-
-		await saveActivityRecord(this.ctx, did, collection, rkey, payload.record)
-
+		await saveActivityRecord(this.ctx, did, collection, rkey, payload.record);
 	}
 
 	private async refreshActivityOld(payload: Payload): Promise<void> {
@@ -536,6 +536,7 @@ export class Jetstream {
 
 		if (payload.operation === "delete" || !payload.record) {
 			await clearActivityFrom(this.ctx, did, provider.source);
+
 			return;
 		}
 

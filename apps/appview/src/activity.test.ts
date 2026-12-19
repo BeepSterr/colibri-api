@@ -171,6 +171,7 @@ const genericPlayingDetails = (extra: Record<string, unknown> = {}) => {
 		...extra,
 	};
 };
+
 const genericListeningDetails = (extra: Record<string, unknown> = {}) => {
 	return {
 		$type: "social.colibri.beta.presence.activity#listening",
@@ -180,12 +181,14 @@ const genericListeningDetails = (extra: Record<string, unknown> = {}) => {
 		...extra,
 	};
 };
+
 const genericWatchingDetails = (extra: Record<string, unknown> = {}) => {
 	return {
 		$type: "social.colibri.beta.presence.activity#watching",
 		...extra,
 	};
 };
+
 const genericStreamingDetails = (extra: Record<string, unknown> = {}) => {
 	return {
 		$type: "social.colibri.beta.presence.activity#streaming",

@@ -141,7 +141,7 @@ export const httpUrl = (value: unknown): string | undefined => {
 	}
 };
 
-const instant = (value: unknown): number | undefined => {
+export const instant = (value: unknown): number | undefined => {
 	const raw = text(value);
 
 	if (!raw) return undefined;
@@ -157,11 +157,11 @@ const instant = (value: unknown): number | undefined => {
 	return epoch < EPOCH_SECONDS_LIMIT ? epoch * 1000 : epoch;
 };
 
-const positiveNumber = (value: unknown): number | null => {
+export const positiveNumber = (value: unknown): number | null => {
 	return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 };
 
-const artistNames = (value: unknown): string[] => {
+export const artistNames = (value: unknown): string[] => {
 	if (!Array.isArray(value)) return [];
 
 	return value
@@ -302,15 +302,19 @@ export const readPresenceActivity = (record: unknown, nowMs: number): ActivityDr
 	const { playing } = social.colibri.beta.presence.activity;
 
 	const parsed = social.colibri.beta.presence.activity.$safeParse(record);
+
 	if (!parsed.success) return null;
+
 	const activity = parsed.value;
 
 	// Ensure that activities have valid times
 	const expiresAt = Date.parse(activity.expiresAt);
+
 	if (expiresAt <= nowMs) return null;
 	if (expiresAt > nowMs + PRESENCE_MAX_WINDOW_MS + CLOCK_SLACK_MS) return null;
 
 	const kind = readPresenceActivityType(activity);
+
 	if (kind == null) return null;
 
 	return {
@@ -333,6 +337,7 @@ function readPresenceActivityType(
 	activity: social.colibri.beta.presence.activity.Main,
 ): ActivityKind | null {
 	if (activity.details == null) return null;
+
 	switch (activity.details.$type) {
 		case social.colibri.beta.presence.activity.playing.$type:
 			return PLAYING;

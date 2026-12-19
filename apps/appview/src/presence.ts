@@ -2,10 +2,10 @@ import type { OnlineState, ReactionEmojiRef } from "@colibri-social/appview-db";
 import type { social } from "@colibri-social/lexicons";
 import { ACTIVE_WINDOW_MS, connectionStaleBefore } from "@colibri-social/notifications";
 import { and, eq, gte, inArray, lt, ne } from "drizzle-orm";
+import { mapToLegacyActivityRow } from "./activities-mapper.js";
 import type { AppContext } from "./context.js";
+import { type ActivityView, loadActorActivities } from "./views/activities.js";
 import type { ServerFrame } from "./ws/events.js";
-import {type ActivityView, loadActorActivities} from "./views/activities.js";
-import {mapToLegacyActivityRow} from "./activities-mapper.js";
 
 const ONLINE = "online" satisfies OnlineState;
 const OFFLINE = "offline" satisfies OnlineState;
@@ -50,15 +50,18 @@ const statusOf = (row: PresenceParts): social.colibri.beta.actor.defs.Status | u
 
 export const presenceOf = (
 	row: PresenceParts,
-	currentActivities: ActivityView[]
+	currentActivities: ActivityView[],
 ): social.colibri.beta.actor.defs.Presence => {
 	const onlineState = effectiveOnlineState(row);
 
 	return {
 		onlineState,
 		status: statusOf(row),
-		activities: onlineState === OFFLINE ? [] : currentActivities.map(mapToLegacyActivityRow).filter((activity) => activity != null),
-		currentActivities: onlineState === OFFLINE ? [] : currentActivities
+		activities:
+			onlineState === OFFLINE
+				? []
+				: currentActivities.map(mapToLegacyActivityRow).filter((activity) => activity != null),
+		currentActivities: onlineState === OFFLINE ? [] : currentActivities,
 	} as social.colibri.beta.actor.defs.Presence;
 };
 

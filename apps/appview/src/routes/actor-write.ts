@@ -23,16 +23,15 @@ import {
 } from "@colibri-social/projections";
 import { nextTid, parseSpaceRef, SpaceCredentialError } from "@colibri-social/space";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
-import { setActivitySharing } from "../activities.js";
+import { announceActivities, setActivitySharing } from "../activities.js";
 import { announceToCommunities, preferencesEvent, presenceEvent } from "../announce.js";
 import type { AppContext } from "../context.js";
 import { isOnlineState, presenceOf } from "../presence.js";
 import { route } from "../route.js";
+import { loadActorActivities } from "../views/activities.js";
 import { toGifFavorite } from "../views/gif.js";
 import { findSoleOwnedCommunities, loadPreferences } from "./actor.js";
 import type { RouteDeps } from "./types.js";
-import {announceActivities} from "../activities.js";
-import {loadActorActivities} from "../views/activities.js";
 
 type Preferences = social.colibri.beta.actor.defs.Preferences;
 type Presence = social.colibri.beta.actor.defs.Presence;
