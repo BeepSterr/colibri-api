@@ -1,11 +1,33 @@
-import type { actorActivities } from "@colibri-social/appview-db";
-import { asNsid, asUriOrUndefined, COLLECTIONS, type social } from "@colibri-social/lexicons";
+import type {actorActivities, ListeningSource} from "@colibri-social/appview-db";
+import { asNsid, asUriOrUndefined, COLLECTIONS, social } from "@colibri-social/lexicons";
 import { and, eq, getTableColumns, gt, inArray } from "drizzle-orm";
 import type { AppContext } from "../context.js";
 import { embedMediaUrl } from "../embed-token.js";
+import {
+	ATRADIO_STATUS_COLLECTION,
+	ROCKSKY_STATUS_COLLECTION,
+	TEAL_ALPHA_STATUS_COLLECTION,
+	TEAL_STATUS_COLLECTION
+} from "../activities-mapper.js";
 
 export type ActivityView = social.colibri.beta.presence.defs.ActivityView;
 export type ActivityRow = typeof actorActivities.$inferSelect;
+
+const SOURCE_KEYS: Record<string, readonly string[]> = {
+	"teal.fm": [TEAL_STATUS_COLLECTION, TEAL_ALPHA_STATUS_COLLECTION],
+	"rocksky.app": [ROCKSKY_STATUS_COLLECTION],
+	"atradio.fm": [ATRADIO_STATUS_COLLECTION],
+};
+
+const pickListening = (newestFirst: ActivityView[], preferred: string | undefined): ActivityView[] => {
+	if (!preferred || preferred === "all") return newestFirst;
+
+	const { listening } = social.colibri.beta.presence.activity;
+	const songs = newestFirst.filter((view) => view.details?.$type === listening.$type);
+	const shown = songs.find((view) => SOURCE_KEYS[preferred]?.includes(view.key)) ?? songs[0];
+
+	return newestFirst.filter((view) => !songs.includes(view) || view === shown);
+};
 
 const proxiedImage = (ctx: AppContext, imageUrl: string | null): string | undefined => {
 	return imageUrl
@@ -48,13 +70,17 @@ export const loadActivityViews = async (
 ): Promise<Map<string, ActivityView[]>> => {
 	const { db, tables } = ctx.database;
 	const out = new Map<string, ActivityView[]>();
+	const preferred = new Map<string, ListeningSource>();
 
 	if (dids.length === 0) {
 		return out;
 	}
 
 	const rows = await db
-		.select(getTableColumns(tables.actorActivities))
+		.select({
+			activity: tables.actorActivities,
+			listeningSource: tables.actorSettings.listeningSource,
+		})
 		.from(tables.actorActivities)
 		.innerJoin(tables.actorSettings, eq(tables.actorSettings.did, tables.actorActivities.did))
 		.where(
@@ -65,15 +91,26 @@ export const loadActivityViews = async (
 			),
 		);
 
-	for (const row of rows) {
-		const entries = out.get(row.did) ?? [];
-		const view = activityView(ctx, row);
+	for (const {activity, listeningSource} of rows) {
+		preferred.set(activity.did, listeningSource);
+		const entries = out.get(activity.did) ?? [];
+		const view = activityView(ctx, activity);
 		const existing = entries.findIndex((entry) => entry.key === view.key);
 
 		if (existing === -1) entries.push(view);
-		else if (row.collection === COLLECTIONS.presenceActivity) entries[existing] = view;
+		else if (activity.collection === COLLECTIONS.presenceActivity) entries[existing] = view;
+		out.set(activity.did, entries);
+	}
 
-		out.set(row.did, entries);
+	for(let [did, entries] of out){
+
+		entries.sort((a, b) => {
+			const dateA = a.progress?.startedAt ? new Date(a.progress.startedAt).getTime() : 0;
+			const dateB = b.progress?.startedAt ? new Date(b.progress.startedAt).getTime() : 0;
+			return dateB - dateA;
+		});
+		entries = pickListening(entries, preferred.get(did))
+		out.set(did, entries);
 	}
 
 	return out;
