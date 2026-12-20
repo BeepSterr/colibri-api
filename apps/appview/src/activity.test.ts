@@ -319,7 +319,6 @@ describe("saveActivityRecord", () => {
 	});
 
 	it("replaces the old game when a new one starts", async () => {
-
 		const game = (title: string) => {
 			return {
 				embed: { external: { uri: "https://example.org", title } },
