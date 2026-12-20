@@ -65,11 +65,15 @@ export const loadActivityViews = async (
 			),
 		);
 
-	for (const activity of rows) {
-		const entries = out.get(activity.did) || [];
+	for (const row of rows) {
+		const entries = out.get(row.did) ?? [];
+		const view = activityView(ctx, row);
+		const existing = entries.findIndex((entry) => entry.key === view.key);
 
-		entries.push(activityView(ctx, activity));
-		out.set(activity.did, entries);
+		if (existing === -1) entries.push(view);
+		else if (row.collection === COLLECTIONS.presenceActivity) entries[existing] = view;
+
+		out.set(row.did, entries);
 	}
 
 	return out;

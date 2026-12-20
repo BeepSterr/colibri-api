@@ -1,8 +1,8 @@
-import { isValidAtUri } from "@atproto/syntax";
+import {isAtUriString, isValidAtUri} from "@atproto/syntax";
 import type { ActivityKind } from "@colibri-social/appview-db";
 import {
 	asAtUri,
-	asDatetime,
+	asDatetime, asUri,
 	asUriOrUndefined,
 	COLLECTIONS,
 	social,
@@ -10,6 +10,9 @@ import {
 } from "@colibri-social/lexicons";
 import { artistNames, httpUrl, instant, positiveNumber, text } from "./activity-providers.js";
 import type { ActivityView } from "./views/activities.js";
+import type {AppContext} from "./context.js";
+import {resolveGame} from "./activity-game.js";
+import {resolveArtwork} from "./activity-artwork.js";
 
 const PRESENCE_MAX_WINDOW_MS = 30 * 60 * 1000;
 const CLOCK_SLACK_MS = 2 * 60 * 1000;
@@ -28,10 +31,15 @@ const SELF = "self" as RecordCollectionMethod;
 const NSID = "nsid" as RecordCollectionMethod;
 const NEWEST = "newest" as RecordCollectionMethod;
 
+type Activity = social.colibri.beta.presence.activity.Main;
 export type ActivityMapper = {
 	collection: string;
 	type: RecordCollectionMethod;
-	map: (record: unknown, nowMs: number) => social.colibri.beta.presence.activity.Main | null;
+	map: (
+		record: unknown,
+		nowMs: number,
+		ctx: AppContext,
+	) => Activity | null | Promise<Activity | null>;
 };
 
 export const MAPPABLE_ACTIVITIES: readonly ActivityMapper[] = [
@@ -70,7 +78,7 @@ export const MAPPABLE_ACTIVITIES: readonly ActivityMapper[] = [
 export function mapColibriActivity(
 	record: unknown,
 	nowMs: number,
-): social.colibri.beta.presence.activity.Main | null {
+): Activity | null {
 	const parsed = social.colibri.beta.presence.activity.$safeParse(toLexForm(record));
 
 	if (!parsed.success) return null;
@@ -105,10 +113,12 @@ type TealPlay = {
 
 type TealStatus = { item?: unknown; time?: unknown; expiry?: unknown };
 
-export function mapTealStatus(
+export async function mapTealStatus(
 	record: unknown,
 	nowMs: number,
-): social.colibri.beta.presence.activity.Main | null {
+	ctx: AppContext
+): Promise<Activity | null> {
+
 	const status = (record ?? {}) as TealStatus;
 	const track = (status.item ?? {}) as TealPlay;
 	const title = text(track.trackName);
@@ -126,11 +136,22 @@ export function mapTealStatus(
 	if (!title) return null;
 	if (endsAt <= nowMs) return null;
 
+	const cover = await resolveArtwork(
+		{ cache: ctx.artwork, log: ctx.log, video: ctx.videoArtwork },
+		{
+			track: title,
+			artist: artists.join(", ") || undefined,
+			release: album,
+			releaseMbId: text(track.releaseMbId),
+		},
+	);
+
 	return {
 		$type: COLLECTIONS.presenceActivity,
 		title: title,
 		summary: [album, artists.join(", ")].filter(Boolean).join(" by "),
 		link: asUriOrUndefined(httpUrl(track.originUri)),
+		imageUri: asUriOrUndefined(httpUrl(cover)),
 		expiresAt: asDatetime(new Date(endsAt).toISOString()),
 		details: {
 			$type: "social.colibri.beta.presence.activity#listening",
@@ -168,7 +189,7 @@ type RockskyStatus = {
 export function mapRockskyStatus(
 	record: unknown,
 	nowMs: number,
-): social.colibri.beta.presence.activity.Main | null {
+): Activity | null {
 	const status = (record ?? {}) as RockskyStatus;
 	const track = (status.track ?? {}) as RockskyTrack;
 	const title = text(track.name);
@@ -222,7 +243,7 @@ type AtradioStatus = { station?: unknown; playedAt?: unknown };
 export function mapAtradioStatus(
 	record: unknown,
 	nowMs: number,
-): social.colibri.beta.presence.activity.Main | null {
+): Activity | null {
 	const status = (record ?? {}) as AtradioStatus;
 	const station = (status.station ?? {}) as AtradioStation;
 
@@ -266,16 +287,16 @@ type GameStatus = {
 	staleAt?: unknown;
 };
 
-export function mapGamesStatus(
+export async function mapGamesStatus(
 	record: unknown,
 	nowMs: number,
-): social.colibri.beta.presence.activity.Main | null {
+	ctx: AppContext
+): Promise<Activity | null> {
+
 	const status = (record ?? {}) as GameStatus;
 	const external = status.embed?.external;
 
-	// TODO: look the title up from the game record when the status has none
-	const title = text(external?.title);
-
+	const statusTitle = text(external?.title);
 	const game = text(status.game);
 	const state = text(status.state);
 	const event = text(status.details?.event);
@@ -285,18 +306,26 @@ export function mapGamesStatus(
 	const eventEndsAt = instant(status.details?.endsAt);
 	const endsAt = instant(status.staleAt) ?? createdAt + DEFAULT_WINDOW_MS;
 
-	if (!title) return null;
 	if (endsAt <= nowMs) return null;
+
+	const gameUri = game && isAtUriString(game, {strict: false}) ? asAtUri(game) : undefined;
+	const found = gameUri
+		? await resolveGame({ cache: ctx.games, identity: ctx.identity, log: ctx.log }, gameUri)
+		: null;
+
+	const title = found?.title ?? statusTitle;
+	if(!title) return null;
 
 	return {
 		$type: COLLECTIONS.presenceActivity,
 		title: title,
 		summary: [state, event].filter(Boolean).join(" - "),
 		link: asUriOrUndefined(httpUrl(external?.uri)),
+		imageUri: asUriOrUndefined(httpUrl(found?.imageUrl)),
 		expiresAt: asDatetime(new Date(endsAt).toISOString()),
 		details: {
 			$type: "social.colibri.beta.presence.activity#playing",
-			game: game && isValidAtUri(game) ? asAtUri(game) : undefined,
+			game: game && isAtUriString(game, {strict: false}) ? asAtUri(game) : undefined,
 			state: state,
 			event: event,
 		},

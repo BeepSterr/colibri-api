@@ -47,7 +47,7 @@ export const saveActivityRecord = (
 
 		if (!(await sharesActivity(ctx, did))) return;
 
-		const activity = mapper.map(record, Date.now());
+		const activity = await mapper.map(record, Date.now(), ctx);
 
 		if (!activity) {
 			if (await removeRecord(ctx, did, collection, rkey)) {
@@ -229,7 +229,7 @@ const refill = async (ctx: AppContext, did: string) => {
 		if (fetched == null) continue;
 
 		for (const { rkey, value } of fetched) {
-			const activity = mapper.map(value, now);
+			const activity = await mapper.map(value, now, ctx);
 
 			if (mapper.type === "nsid" && !isValidNsid(rkey)) continue;
 			if (activity) records.push({ collection: mapper.collection, rkey, activity });
