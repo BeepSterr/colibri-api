@@ -11,7 +11,7 @@ import type { AppContext } from "../context.js";
 import { embedMediaUrl } from "../embed-token.js";
 
 export type ActivityView = social.colibri.beta.presence.defs.ActivityView;
-export type ActivityRow = typeof actorActivities.$inferSelect;
+type ActivityRow = typeof actorActivities.$inferSelect;
 
 const SOURCE_KEYS: Record<string, readonly string[]> = {
 	"teal.fm": [TEAL_STATUS_COLLECTION, TEAL_ALPHA_STATUS_COLLECTION],

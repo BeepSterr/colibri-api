@@ -179,7 +179,7 @@ const removeOtherRecords = async (
 		);
 };
 
-export const clearActivities = (ctx: AppContext, did: string): Promise<void> => {
+const clearActivities = (ctx: AppContext, did: string): Promise<void> => {
 	return enqueue(did, async () => {
 		if (await removeActivities(ctx, did)) {
 			await announceActivities(ctx, did);
@@ -319,7 +319,7 @@ const getAllRecords = async (
 	}));
 };
 
-export const sharesActivity = async (ctx: AppContext, did: string): Promise<boolean> => {
+const sharesActivity = async (ctx: AppContext, did: string): Promise<boolean> => {
 	const [row] = await ctx.database.db
 		.select({ shareActivity: ctx.database.tables.actorSettings.shareActivity })
 		.from(ctx.database.tables.actorSettings)
@@ -369,7 +369,7 @@ const removeLapsed = (ctx: AppContext, did: string, now: string): Promise<void> 
 	});
 };
 
-export const sweepLapsedActivities = async (ctx: AppContext): Promise<number> => {
+const sweepLapsedActivities = async (ctx: AppContext): Promise<number> => {
 	const now = new Date().toISOString();
 
 	const lapsed = await ctx.database.db

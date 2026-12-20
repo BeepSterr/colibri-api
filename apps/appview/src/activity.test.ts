@@ -98,7 +98,6 @@ const gamesStatus = (extra: Record<string, unknown> = {}) => {
 };
 
 const genericPresenceActivity = (extra: Record<string, unknown> = {}) => {
-	/** @var NOW */
 	return {
 		$type: "social.colibri.beta.presence.activity",
 		title: "Hanging Out",

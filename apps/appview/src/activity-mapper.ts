@@ -44,7 +44,7 @@ export const httpUrl = (value: unknown): string | undefined => {
 	}
 };
 
-export const instant = (value: unknown): number | undefined => {
+const instant = (value: unknown): number | undefined => {
 	const raw = text(value);
 
 	if (!raw) return undefined;
@@ -60,11 +60,11 @@ export const instant = (value: unknown): number | undefined => {
 	return epoch < EPOCH_SECONDS_LIMIT ? epoch * 1000 : epoch;
 };
 
-export const positiveNumber = (value: unknown): number | null => {
+const positiveNumber = (value: unknown): number | null => {
 	return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 };
 
-export const artistNames = (value: unknown): string[] => {
+const artistNames = (value: unknown): string[] => {
 	if (!Array.isArray(value)) return [];
 
 	return value
@@ -288,7 +288,6 @@ type AtradioStation = {
 
 type AtradioStatus = { station?: unknown; playedAt?: unknown };
 
-// TODO: Implement
 export function mapAtradioStatus(record: unknown, nowMs: number): Activity | null {
 	const status = (record ?? {}) as AtradioStatus;
 	const station = (status.station ?? {}) as AtradioStation;
