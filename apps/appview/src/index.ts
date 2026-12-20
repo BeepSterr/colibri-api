@@ -3,7 +3,7 @@ import { asDid, asSpaceRef } from "@colibri-social/lexicons";
 import { parseSpaceRef } from "@colibri-social/space";
 import type { VoiceSfuStats } from "@colibri-social/voice";
 import { lt } from "drizzle-orm";
-import { ActivitySweeper } from "./activities.js";
+import { ActivitySweeper } from "./activity.js";
 import { busAnnouncer, type EventMessage } from "./announce.js";
 import { type BridgeCount, type BridgeStats, createBridgeStats } from "./bridge-stats.js";
 import { type EventBus, memoryBus, postgresBus } from "./bus.js";

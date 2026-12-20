@@ -2,9 +2,9 @@ import type { OnlineState, ReactionEmojiRef } from "@colibri-social/appview-db";
 import type { social } from "@colibri-social/lexicons";
 import { ACTIVE_WINDOW_MS, connectionStaleBefore } from "@colibri-social/notifications";
 import { and, eq, gte, inArray, lt, ne } from "drizzle-orm";
-import { mapToLegacyActivityRow } from "./activities-mapper.js";
+import { mapToLegacyActivityRow } from "./activity-mapper.js";
 import type { AppContext } from "./context.js";
-import { type ActivityView, loadActorActivities } from "./views/activities.js";
+import { type ActivityView, loadActorActivities } from "./views/activity.js";
 import type { ServerFrame } from "./ws/events.js";
 
 const ONLINE = "online" satisfies OnlineState;

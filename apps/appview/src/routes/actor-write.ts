@@ -23,12 +23,12 @@ import {
 } from "@colibri-social/projections";
 import { nextTid, parseSpaceRef, SpaceCredentialError } from "@colibri-social/space";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
-import { announceActivities, setActivitySharing } from "../activities.js";
+import { announceActivities, setActivitySharing } from "../activity.js";
 import { announceToCommunities, preferencesEvent, presenceEvent } from "../announce.js";
 import type { AppContext } from "../context.js";
 import { isOnlineState, presenceOf } from "../presence.js";
 import { route } from "../route.js";
-import { loadActorActivities } from "../views/activities.js";
+import { loadActorActivities } from "../views/activity.js";
 import { toGifFavorite } from "../views/gif.js";
 import { findSoleOwnedCommunities, loadPreferences } from "./actor.js";
 import type { RouteDeps } from "./types.js";
@@ -554,6 +554,7 @@ export const handleDeleteAccount = async (
 		{ table: tables.emojiFollows, column: tables.emojiFollows.follower },
 		{ table: tables.userPresence, column: tables.userPresence.did },
 		{ table: tables.actorActivity, column: tables.actorActivity.did },
+		{ table: tables.actorActivities, column: tables.actorActivities.did },
 		{ table: tables.profileCache, column: tables.profileCache.did },
 	];
 

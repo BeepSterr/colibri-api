@@ -3,10 +3,8 @@ import { emojiRegistry } from "@colibri-social/emoji";
 import { asDatetime, asRecordKey, COLLECTIONS, SELF } from "@colibri-social/lexicons";
 import { eq } from "drizzle-orm";
 import { WebSocket } from "ws";
-import { clearActivityRecord, saveActivityRecord } from "./activities.js";
-import { getActivityMapper } from "./activities-mapper.js";
-import { applyActivityRecord, clearActivityFrom } from "./activity.js";
-import { ACTIVITY_COLLECTIONS, activityProviderFor } from "./activity-providers.js";
+import { ACTIVITY_COLLECTIONS, clearActivityRecord, saveActivityRecord } from "./activity.js";
+import { getActivityMapper } from "./activity-mapper.js";
 import { memberEvent } from "./announce.js";
 import { type Coalescer, createCoalescer } from "./coalesce.js";
 import type { AppContext } from "./context.js";
@@ -454,7 +452,6 @@ export class Jetstream {
 		if (kind === "commit") {
 			await this.refreshProfile(payload);
 			await this.refreshActivity(payload);
-			// await this.refreshActivityOld(payload);
 			await this.refreshEmoji(payload);
 			await this.refreshDeclaredAppviews(payload);
 
@@ -521,26 +518,6 @@ export class Jetstream {
 		}
 
 		await saveActivityRecord(this.ctx, did, collection, rkey, payload.record);
-	}
-
-	private async refreshActivityOld(payload: Payload): Promise<void> {
-		const collection = payload.collection;
-
-		if (collection === undefined) return;
-
-		const provider = activityProviderFor(collection);
-
-		if (!provider) return;
-
-		const did = payload.did as string;
-
-		if (payload.operation === "delete" || !payload.record) {
-			await clearActivityFrom(this.ctx, did, provider.source);
-
-			return;
-		}
-
-		await applyActivityRecord(this.ctx, did, collection, payload.record);
 	}
 
 	private async refreshEmoji(payload: Payload): Promise<void> {

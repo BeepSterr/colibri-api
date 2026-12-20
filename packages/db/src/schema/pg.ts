@@ -974,6 +974,7 @@ export const presenceConnections = pgTable(
 	],
 );
 
+/** @deprecated */
 export const actorActivity = pgTable(
 	"actor_activity",
 	{

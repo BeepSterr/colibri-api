@@ -968,6 +968,7 @@ export const presenceConnections = sqliteTable(
 	],
 );
 
+/** @deprecated */
 export const actorActivity = sqliteTable(
 	"actor_activity",
 	{

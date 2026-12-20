@@ -1,23 +1,78 @@
-import {isAtUriString, isValidAtUri} from "@atproto/syntax";
+import { isAtUriString } from "@atproto/syntax";
 import type { ActivityKind } from "@colibri-social/appview-db";
 import {
 	asAtUri,
-	asDatetime, asUri,
+	asDatetime,
 	asUriOrUndefined,
 	COLLECTIONS,
 	social,
 	toLexForm,
 } from "@colibri-social/lexicons";
-import { artistNames, httpUrl, instant, positiveNumber, text } from "./activity-providers.js";
-import type { ActivityView } from "./views/activities.js";
-import type {AppContext} from "./context.js";
-import {resolveGame} from "./activity-game.js";
-import {resolveArtwork} from "./activity-artwork.js";
+import { resolveArtwork } from "./activity-artwork.js";
+import { resolveGame } from "./activity-game.js";
+import type { AppContext } from "./context.js";
+import type { ActivityView } from "./views/activity.js";
 
 const PRESENCE_MAX_WINDOW_MS = 30 * 60 * 1000;
 const CLOCK_SLACK_MS = 2 * 60 * 1000;
 const DEFAULT_WINDOW_MS = 10 * 60 * 1000;
 const ATRADIO_WINDOW_MS = 6 * 60 * 60 * 1000;
+const MAX_TEXT = 256;
+const EPOCH_SECONDS_LIMIT = 1e11;
+
+export const text = (value: unknown): string | undefined => {
+	if (typeof value !== "string") return undefined;
+
+	const trimmed = value.trim();
+
+	if (trimmed.length === 0) return undefined;
+
+	return trimmed.length > MAX_TEXT ? trimmed.slice(0, MAX_TEXT) : trimmed;
+};
+
+export const httpUrl = (value: unknown): string | undefined => {
+	const raw = text(value);
+
+	if (!raw) return undefined;
+
+	try {
+		const url = new URL(raw);
+
+		return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : undefined;
+	} catch {
+		return undefined;
+	}
+};
+
+export const instant = (value: unknown): number | undefined => {
+	const raw = text(value);
+
+	if (!raw) return undefined;
+
+	const parsed = Date.parse(raw);
+
+	if (!Number.isNaN(parsed)) return parsed;
+
+	const epoch = Number(raw);
+
+	if (!Number.isFinite(epoch) || epoch <= 0) return undefined;
+
+	return epoch < EPOCH_SECONDS_LIMIT ? epoch * 1000 : epoch;
+};
+
+export const positiveNumber = (value: unknown): number | null => {
+	return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+};
+
+export const artistNames = (value: unknown): string[] => {
+	if (!Array.isArray(value)) return [];
+
+	return value
+		.map((entry) => text((entry as TealArtist | null)?.artistName))
+		.filter((name): name is string => name !== undefined);
+};
+
+type TealArtist = { artistName?: unknown };
 
 export const TEAL_STATUS_COLLECTION = "fm.teal.actor.status";
 export const TEAL_ALPHA_STATUS_COLLECTION = "fm.teal.alpha.actor.status";
@@ -32,6 +87,7 @@ const NSID = "nsid" as RecordCollectionMethod;
 const NEWEST = "newest" as RecordCollectionMethod;
 
 type Activity = social.colibri.beta.presence.activity.Main;
+
 export type ActivityMapper = {
 	collection: string;
 	type: RecordCollectionMethod;
@@ -75,10 +131,7 @@ export const MAPPABLE_ACTIVITIES: readonly ActivityMapper[] = [
 	},
 ];
 
-export function mapColibriActivity(
-	record: unknown,
-	nowMs: number,
-): Activity | null {
+export function mapColibriActivity(record: unknown, nowMs: number): Activity | null {
 	const parsed = social.colibri.beta.presence.activity.$safeParse(toLexForm(record));
 
 	if (!parsed.success) return null;
@@ -116,9 +169,8 @@ type TealStatus = { item?: unknown; time?: unknown; expiry?: unknown };
 export async function mapTealStatus(
 	record: unknown,
 	nowMs: number,
-	ctx: AppContext
+	ctx: AppContext,
 ): Promise<Activity | null> {
-
 	const status = (record ?? {}) as TealStatus;
 	const track = (status.item ?? {}) as TealPlay;
 	const title = text(track.trackName);
@@ -186,10 +238,7 @@ type RockskyStatus = {
 	expiresAt?: unknown;
 };
 
-export function mapRockskyStatus(
-	record: unknown,
-	nowMs: number,
-): Activity | null {
+export function mapRockskyStatus(record: unknown, nowMs: number): Activity | null {
 	const status = (record ?? {}) as RockskyStatus;
 	const track = (status.track ?? {}) as RockskyTrack;
 	const title = text(track.name);
@@ -240,15 +289,11 @@ type AtradioStation = {
 type AtradioStatus = { station?: unknown; playedAt?: unknown };
 
 // TODO: Implement
-export function mapAtradioStatus(
-	record: unknown,
-	nowMs: number,
-): Activity | null {
+export function mapAtradioStatus(record: unknown, nowMs: number): Activity | null {
 	const status = (record ?? {}) as AtradioStatus;
 	const station = (status.station ?? {}) as AtradioStation;
 
 	const title = text(station.name);
-	const description = text(station.description);
 
 	if (!title) return null;
 
@@ -290,9 +335,8 @@ type GameStatus = {
 export async function mapGamesStatus(
 	record: unknown,
 	nowMs: number,
-	ctx: AppContext
+	ctx: AppContext,
 ): Promise<Activity | null> {
-
 	const status = (record ?? {}) as GameStatus;
 	const external = status.embed?.external;
 
@@ -308,13 +352,15 @@ export async function mapGamesStatus(
 
 	if (endsAt <= nowMs) return null;
 
-	const gameUri = game && isAtUriString(game, {strict: false}) ? asAtUri(game) : undefined;
+	const gameUri = game && isAtUriString(game, { strict: false }) ? asAtUri(game) : undefined;
+
 	const found = gameUri
 		? await resolveGame({ cache: ctx.games, identity: ctx.identity, log: ctx.log }, gameUri)
 		: null;
 
 	const title = found?.title ?? statusTitle;
-	if(!title) return null;
+
+	if (!title) return null;
 
 	return {
 		$type: COLLECTIONS.presenceActivity,
@@ -325,7 +371,7 @@ export async function mapGamesStatus(
 		expiresAt: asDatetime(new Date(endsAt).toISOString()),
 		details: {
 			$type: "social.colibri.beta.presence.activity#playing",
-			game: game && isAtUriString(game, {strict: false}) ? asAtUri(game) : undefined,
+			game: game && isAtUriString(game, { strict: false }) ? asAtUri(game) : undefined,
 			state: state,
 			event: event,
 		},
